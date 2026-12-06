@@ -12,14 +12,14 @@ env-down:
 env-cleanup:
 	@read -p "Очистить все voilume файлы? Опасность утери данных. [y/N]: " ans; \
 	if [ "$$ans" = "y" ]; then \
-		docker compose down -v todoapp-postgres && \
+		docker compose down -v todoapp-postgres port-fowarder && \
 		sudo rm -rf out/pgdata && \
 		echo "Все volume файлы удалены"; \
 	else \
 		echo "Очистка volume файлов отменена"; \
 	fi
 
-env-port-forward:
+env-port-foward:
 	@docker compose up -d port-fowarder
 
 env-port-close:
@@ -53,4 +53,12 @@ migrate-action:
 		"$(action)"
 
 todoapp-run:
-	@go run ./cmd/todoapp/main.go
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
+	export POSTGRES_HOST=localhost && \
+	go run cmd/todoapp/main.go
+
+hold-start:
+	@make env-up && \
+	make env-port-foward && \
+	make migrate-up && \
+	make todoapp-run
